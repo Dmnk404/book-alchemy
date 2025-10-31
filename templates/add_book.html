@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Buch hinzufügen</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        form {
+            margin-top: 20px;
+        }
+        input[type="text"],
+        input[type="number"],
+        select {
+            margin: 5px 0;
+            padding: 5px;
+        }
+        .flash {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .flash.success { background-color: #e0ffe0; color: #006600; }
+        .flash.error { background-color: #ffe0e0; color: #990000; }
+        .flash.warning { background-color: #fff6d9; color: #8a6d3b; }
+    </style>
+</head>
+<body>
+
+<h1>Buch hinzufügen</h1>
+
+<!-- Flash-Messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, msg in messages %}
+      <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- Formular -->
+<form method="POST" action="{{ url_for('add_book') }}">
+    <label for="title">Titel:</label><br>
+    <input type="text" id="title" name="title" required><br>
+
+    <label for="isbn">ISBN:</label><br>
+    <input type="text" id="isbn" name="isbn"><br>
+
+    <label for="publication_year">Erscheinungsjahr:</label><br>
+    <input type="number" id="publication_year" name="publication_year" min="1" max="2100" required><br>
+
+    <label for="author_id">Autor:</label><br>
+    <select id="author_id" name="author_id" required>
+        {% if authors %}
+            {% for author in authors %}
+                <option value="{{ author.id }}">{{ author.name }}</option>
+            {% endfor %}
+        {% else %}
+            <option disabled selected>Keine Autoren vorhanden</option>
+        {% endif %}
+    </select><br><br>
+
+    <input type="submit" value="Hinzufügen">
+</form>
+
+<p><a href="{{ url_for('home') }}">Zurück zur Startseite</a></p>
+
+</body>
+</html>

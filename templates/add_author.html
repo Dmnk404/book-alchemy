@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Autor hinzufügen</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        form {
+            margin-top: 20px;
+        }
+        input[type="text"], input[type="date"] {
+            margin: 5px 0;
+            padding: 5px;
+        }
+        .flash {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .flash.success { background-color: #e0ffe0; color: #006600; }
+        .flash.error { background-color: #ffe0e0; color: #990000; }
+        .flash.warning { background-color: #fff6d9; color: #8a6d3b; }
+    </style>
+</head>
+<body>
+
+<h1>Autor hinzufügen</h1>
+
+<!-- Flash-Messages (für Erfolg / Fehler / Warnung) -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, msg in messages %}
+      <div class="flash {{ category }}">{{ msg }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- Formular -->
+<form method="POST" action="{{ url_for('add_author') }}">
+    <label for="name">Name:</label><br>
+    <input type="text" id="name" name="name" required><br>
+
+    <label for="birth_date">Geburtsdatum:</label><br>
+    <input type="date" id="birth_date" name="birth_date" required><br>
+
+    <label for="date_of_death">Sterbedatum:</label><br>
+    <input type="date" id="date_of_death" name="date_of_death"><br><br>
+
+    <input type="submit" value="Hinzufügen">
+</form>
+
+<p><a href="{{ url_for('home') }}">Zurück zur Startseite</a></p>
+
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ author.name }} - Details</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        h1, h2 {
+            color: #2c3e50;
+        }
+        .flash {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .flash.success { background-color: #e0ffe0; color: #006600; }
+        .flash.error { background-color: #ffe0e0; color: #990000; }
+        .flash.warning { background-color: #fff6d9; color: #8a6d3b; }
+        ul {
+            list-style-type: disc;
+            margin-left: 20px;
+        }
+        .delete {
+            background-color: #c0392b;
+            color: white;
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+        a {
+            text-decoration: none;
+            color: #2980b9;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<h1>{{ author.name }}</h1>
+
+<!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<p><strong>Geburtsdatum:</strong> {{ author.birth_date }}</p>
+{% if author.date_of_death %}
+<p><strong>Verstorben am:</strong> {{ author.date_of_death }}</p>
+{% endif %}
+
+<h2>Bücher von {{ author.name }}</h2>
+{% if books %}
+    <ul>
+    {% for book in books %}
+        <li><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a> ({{ book.publication_year }})</li>
+    {% endfor %}
+    </ul>
+{% else %}
+    <p>Keine Bücher vorhanden.</p>
+{% endif %}
+
+<!-- Delete author form -->
+<form action="{{ url_for('delete_author', author_id=author.id) }}" method="POST" onsubmit="return confirm('Autor und alle Bücher wirklich löschen?');">
+    <button type="submit" class="delete">Autor löschen</button>
+</form>
+
+<p><a href="{{ url_for('home') }}">Zurück zur Bibliothek</a></p>
+
+</body>
+</html>

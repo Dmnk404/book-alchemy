@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Book Alchemy Library</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        h1 {
+            color: #2c3e50;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin-top: 20px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #f4f4f4;
+        }
+        tr:nth-child(even) {
+            background-color: #fafafa;
+        }
+        a {
+            text-decoration: none;
+            color: #2980b9;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        .add-author { background-color: #27ae60; color: white; }
+        .add-book { background-color: #2980b9; color: white; }
+        .delete { background-color: #c0392b; color: white; }
+        .search { padding: 6px 12px; }
+        .flash {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+        .flash.success { background-color: #e0ffe0; color: #006600; }
+        .flash.error { background-color: #ffe0e0; color: #990000; }
+        .flash.warning { background-color: #fff6d9; color: #8a6d3b; }
+        .no-books {
+            text-align: center;
+            color: #888;
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📚 Book Alchemy Library</h1>
+
+<!-- Flash messages -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    {% for category, message in messages %}
+      <div class="flash {{ category }}">{{ message }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<!-- Add buttons -->
+<p>
+    <a href="{{ url_for('add_author') }}"><button class="btn add-author">Autor hinzufügen</button></a>
+    <a href="{{ url_for('add_book') }}"><button class="btn add-book">Buch hinzufügen</button></a>
+</p>
+
+<!-- Search form -->
+<form method="GET" action="{{ url_for('home') }}">
+    <input type="text" name="query" placeholder="Nach Buch oder Autor suchen..." value="{{ request.args.get('query', '') }}">
+    <button type="submit" class="search">Suchen</button>
+    {% if request.args.get('query') %}
+        <a href="{{ url_for('home') }}">❌ Reset</a>
+    {% endif %}
+</form>
+
+<!-- Book table -->
+{% if books %}
+<table>
+    <tr>
+        <th>Titel</th>
+        <th>Autor</th>
+        <th>Erscheinungsjahr</th>
+        <th>ISBN</th>
+        <th>Aktionen</th>
+    </tr>
+    {% for book in books %}
+    <tr>
+        <td><a href="{{ url_for('book_detail', book_id=book.id) }}">{{ book.title }}</a></td>
+        <td><a href="{{ url_for('author_detail', author_id=book.author.id) }}">{{ book.author.name }}</a></td>
+        <td>{{ book.publication_year }}</td>
+        <td>{{ book.isbn or '—' }}</td>
+        <td>
+            <form method="POST" action="{{ url_for('delete_book', book_id=book.id) }}" style="display:inline;">
+                <button type="submit" class="btn delete" onclick="return confirm('Buch wirklich löschen?');">Löschen</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% else %}
+    <p class="no-books">📖 Keine Bücher gefunden.</p>
+{% endif %}
+
+</body>
+</html>
